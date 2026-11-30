@@ -1,3 +1,4 @@
+import os
 from langchain.prompts import PromptTemplate
 from langchain_openai import ChatOpenAI
 
@@ -32,7 +33,14 @@ Respond with just the description, like:
 """
 )
 
-llm = ChatOpenAI(model="gpt-4o", temperature=0)
+llm = ChatOpenAI(
+    model=os.getenv("OPENROUTER_MODEL", "openai/gpt-5-nano"),
+    api_key=os.getenv("OPENROUTER_API_KEY"),
+    base_url="https://openrouter.ai/api/v1",
+    reasoning_effort="minimal",
+    use_responses_api=False,
+)
+
 relevance_chain = filter_prompt | llm  # This creates a RunnableSequence
 
 def filter_relevant_posts(posts):
