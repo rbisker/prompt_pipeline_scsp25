@@ -1,6 +1,10 @@
+import logging
 import os
 from langchain.prompts import PromptTemplate
 from langchain_openai import ChatOpenAI
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+logger = logging.getLogger(__name__)
 
 
 
@@ -38,8 +42,10 @@ primary_model = os.getenv("OPENROUTER_MODEL", "google/gemini-4-hydrogen")
 llm = ChatOpenAI(
     model=primary_model,
     api_key=os.getenv("OPENROUTER_API_KEY"),
-    reasoning={"effort": "minimal"},
-    model_kwargs={
+    base_url="https://openrouter.ai/api/v1",
+    reasoning_effort="minimal",
+    use_responses_api=False,
+    extra_body={
         "models": [
             primary_model,              # 1st: uses Google AI Studio BYOK credits
             "google/gemini-3.8-flash",  # 2nd: ALSO uses Google AI Studio BYOK credits
