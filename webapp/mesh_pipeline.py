@@ -53,23 +53,37 @@ llm = ChatOpenAI(
         ],
     },
 )
+ # Create RunnableSequences
+relevance_chain = filter_prompt | llm
+mesh_prompt_chain = mesh_prompt_template | llm 
 
-relevance_chain = filter_prompt | llm  # This creates a RunnableSequence
+# OpenRouter logger
+def _log_openrouter_details(result, step: str) -> None:
+    meta = result.response_metadata
+    logger.info(
+        "%s | model=%s | tokens=%s",
+        step,
+        meta.get("model_name"),
+        meta.get("token_usage", {}).get("total_tokens"),
+    )
+
 
 def filter_relevant_posts(posts):
     relevant = []
     for post in posts:
-        response = relevance_chain.invoke({"post": post["text"]}).content.strip().lower()
-        if response == "yes":
+        result = relevance_chain.invoke({"post": post["text"]})
+        _log_openrouter_details(result, "Filter step")
+        if result.content.strip().lower() == "yes":
             relevant.append(post)
     return relevant
 
-mesh_prompt_chain = mesh_prompt_template | llm
+
 
 def generate_mesh_prompt(posts):
     prompts = []
     for post in posts:
         result = mesh_prompt_chain.invoke({"post": post["text"]})
+        _log_openrouter_details(result, "Mesh Prompt Creation step")
         prompt_text = result.content.strip()
 
         prompts.append({
